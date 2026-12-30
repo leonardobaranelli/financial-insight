@@ -1,0 +1,45 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Settings {
+  id            Int           @id
+  rentPrincipal Int
+  dailyRateBps  Int
+  graceDays     Int
+  debtStart     DateTime      @db.Date
+  horizonEnd    DateTime      @db.Date
+  timeZone      String        @default("America/Argentina/Buenos_Aires")
+  personAName   String
+  personBName   String
+  updatedAt     DateTime      @updatedAt
+  fixedCharges  FixedCharge[]
+}
+
+model FixedCharge {
+  id         String   @id
+  settingsId Int      @default(1)
+  settings   Settings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+  label      String
+  amount     Int
+  sortOrder  Int      @default(0)
+}
+
+model ExtraCharge {
+  id        String   @id
+  label     String
+  amount    Int
+  createdAt DateTime @default(now())
+}
+
+model SettledMonth {
+  month     String   @id
+  settledAt DateTime @default(now())
+}

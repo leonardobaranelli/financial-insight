@@ -1,0 +1,21 @@
+{
+  "name": "financial-insight",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "npm run prisma:generate -w @fi/api && npm run build -w @fi/domain && concurrently -n domain,api,web -c cyan,magenta,green \"npm run dev -w @fi/domain\" \"npm run dev -w @fi/api\" \"npm run dev -w @fi/web\"",
+    "build": "npm run build -w @fi/domain && npm run build -w @fi/api && npm run build -w @fi/web",
+    "vercel-build": "npm run build && npm run prisma:deploy -w @fi/api",
+    "test": "npm run test -w @fi/domain",
+    "prisma:deploy": "npm run prisma:deploy -w @fi/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
